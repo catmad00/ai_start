@@ -1,0 +1,19 @@
+# 받으면 다시 생기는 것
+node_modules/
+.next/
+out/
+.venv/
+__pycache__/
+# 비밀 정보
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+credentials*.json
+client_secret*.json
+# 기타
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,30 @@
+﻿# 점검표. 아무것도 바꾸지 않는다.
+. "$PSScriptRoot\common.ps1"
+Update-SessionPath
+
+$rows = New-Object System.Collections.ArrayList
+function Add-Row($Item, [bool]$Ok, $Note = '') {
+    $state = if ($Ok) { '됨' } else { '안 됨' }
+    [void]$rows.Add([pscustomobject]@{ '항목' = $Item; '상태' = $state; '메모' = $Note })
+}
+
+Add-Row 'Antigravity IDE' ([bool](Find-IdeCommand))
+foreach ($t in 'git', 'gh', 'node', 'pnpm.cmd', 'uv', 'claude', 'codex.cmd', 'agy') { Add-Row ($t -replace '\.cmd$', '') (Test-Tool $t) }
+
+$gh = (Test-Tool 'gh') -and (Invoke-Quiet { gh auth status --hostname github.com })
+Add-Row 'GitHub 로그인' $gh
+
+if (Test-Tool 'claude') {
+    $ok = $false; $note = ''
+    try {
+        # 요금제 정보만 쓰고 나머지(이메일 등)는 버린다
+        $s = claude auth status | Out-String | ConvertFrom-Json
+        $ok = [bool]$s.loggedIn
+        $note = (@($s.subscriptionType, $s.planTier) | Where-Object { $_ }) -join ' / '
+    } catch {}
+    Add-Row 'Claude 로그인' $ok $note
+}
+if (Test-Tool 'codex.cmd') { Add-Row 'Codex 로그인' (Invoke-Quiet { codex.cmd login status }) }
+
+$rows | Format-Table -AutoSize | Out-String | Write-Host
+Write-Host '쓰지 않는 AI 의 «안 됨» 은 괜찮습니다. Antigravity 의 로그인과 «Always Proceed» 는 IDE 에서 직접 확인해 주세요.'
