@@ -58,6 +58,7 @@
 | 사이트 | **Next.js + Tailwind CSS 하나로**(소개 사이트도 — 기능을 붙일 때 갈아타지 않게 · Astro 는 넣지 않음) | 아래 «사이트 서버·DB» |
 | 자동화 | `uv`+Python **기본** · Playwright(웹 조작) · n8n(**선택** — 여러 서비스를 화면에서 연결·직접 고치고 싶을 때) | n8n 은 일반 오픈소스 조건이 아님(고객에게 서비스로 팔 때 특히) |
 | 영상 | HyperFrames(코드로 영상 **우선 시험**) · Remotion(대안) · FFmpeg(자르기·합치기) · faster-whisper(자막) | HyperFrames 한글 글꼴·Windows 렌더 · Remotion 은 4명 이상 회사면 유료(예외 있음 · 원문 확인) · FFmpeg 배포 조건 |
+| 앱 | PWA(사이트와 같은 Next.js) 먼저 · Expo(스토어 앱, 선택) | 스토어 등록비·심사 · iPhone 빌드 |
 | 디자인 | shadcn/ui(화면 부품) · Lucide(아이콘) · 디자인 스킬 `impeccable`·`ui-ux-pro-max-skill` | 스킬의 실행 내용·토큰 부담 · Lucide 사용 조건 원문 |
 
 ### 사이트 서버·DB
@@ -122,9 +123,12 @@
 - 기본 화면은 **Antigravity IDE**(`winget Google.AntigravityIDE`) — 세 AI 를 여기서 쓴다. `Google.Antigravity` 는 편집기 없는 별도 앱이라 쓰지 않는다
 - Claude Code·Codex 확장은 IDE 에 기본 포함이 아니라서 키트가 설치한다
 - Gemini CLI 는 넣지 않는다(개인 계정 지원 종료)
+- **기본 Claude 플러그인은 작업 폴더 범위**(`--scope project` → 저장소의 `.claude/settings.json`, 새 PC 에도 따라감): `ponytail`(토큰 절약 · 만든 사람이 써 보고 채택) · `document-skills`(엑셀·워드·PPT·PDF). 개발자용 큰 모음(Superpowers 등)은 넣지 않는다. Codex·Antigravity 용 ponytail 은 아직 안 넣음
+- **분야별 도구는 시작 인터뷰에서 분야를 고르면 «필수» 를 보여 주고 고른 것만 설치**(세팅 때 일괄 설치 안 함) · 분야: 사이트·자동화·영상·앱·디자인
+- **자동화에 AI 판단은 CLI 방식**(`ai-cli` 스킬): 사용자 구독의 Claude·Codex·agy 를 읽기 전용·JSON 답·시간 제한·한도 시 다음 AI 로. 본인 업무용만 — 남에게 서비스로 팔면 API 키
 - **자동 실행은 세 AI 모두 전부 허용**
   - Codex: `approval_policy = "never"` + `sandbox_mode = "danger-full-access"`(인터넷 포함)
-  - Claude Code: `bypassPermissions`(VS Code 확장 설정 포함)
+  - Claude Code: `auto` 우선(만든 사람 PC 와 같게) · 확장 시작 모드는 비워 Claude Code 설정을 따르게 하고 `allowDangerouslySkipPermissions` 로 «전부 허용» 을 고를 수 있게만 연다 · 오토를 못 쓰면 화면에서 «전부 허용» 안내
   - Antigravity IDE: «Always Proceed»
   - 시작 때 위험을 한 화면으로 알린다 · 기존 설정은 백업 · 되돌리기 제공
   - «지우기·결제·로그인 정보 입력 전에 묻기»는 규칙 파일의 지시로 지킨다(강제 차단 아님) · 자주 저장이 안전벨트
@@ -140,7 +144,15 @@
 - 전부 허용 동의는 **로그인 창 마지막의 y 한 번**(기본은 끔)
 - Antigravity 자동 실행 값은 `~/.gemini/config/config.json` 의 `userSettings` 에 쓴다(설정해 둔 PC 에서 확인한 이름 · IDE 가 파일로 바꾼 값을 받아들이는지는 미확인 → 안 되면 화면 안내)
 - 진행 안내는 AI 대화의 진행표 + `check.ps1` 이 완료 판단(HTML 체크리스트는 만들지 않음 · 교재 단계에서 다시 검토)
-- 첫 판에서 뺀 것: 사용량 확장(Claude 로그인 정보 처리 코드 확인 후) · 다른 AI 자동 호출 교차 검토 · 요금제로 메인 정하기 · 사이트/파이썬 코드 틀 · 분야별 추천 목록 분리 · 자동 백업 · 현황 스킬
+- 첫 판에서 뺀 것: 사용량 확장(Claude 로그인 정보 처리 코드 확인 후) · 다른 AI 자동 호출 교차 검토 · 요금제로 메인 정하기 · 사이트/파이썬 코드 틀 · 자동 백업 · 현황 스킬
+
+## 다음에 이어 할 것
+
+- [ ] **고칠 것(실제 PC 시험 전에 먼저)** — `login.ps1` 이 이미 git 을 쓰던 PC 에서도 `gh auth setup-git` 을 실행해 PC 전체의 GitHub 로그인 방식을 바꾼다(다른 계정을 쓰던 저장소는 올리기 실패 가능) → git 을 처음 쓰는 PC 에서만 실행하게
+- [ ] URL 설치를 새 빈 폴더에서 끝까지 시험(아래 «시험할 것»)
+- [ ] 미구현: 요금제로 메인 AI 정하기 · AI 자동 교차 검토 · 사용량 확장 · 검증한 분야별 추천 목록 · 사이트/파이썬 시작 틀 · 교육 커리큘럼
+- [ ] 선택: 키트 최상위의 `.cmd` 3개를 `setup/` 으로 옮겨 정리
+- 설치는 **최신 릴리스**를 받는다 → 고친 것은 커밋·푸시·새 릴리스까지 해야 반영(현재 v0.1.2)
 
 ## 정할 것
 
@@ -149,6 +161,7 @@
 
 ## 시험할 것
 
+- [ ] 새 PC 에서 ponytail·document-skills 가 폴더에서만 켜지는지 · Claude 오토 모드가 시작 모드로 잡히는지
 - [ ] 세 도구의 전부 허용 설정이 실제로 묻지 않는지 · Antigravity IDE 는 파일로 켤 수 있는지
 - [ ] AI 가 설치 중에 다른 AI 의 권한 설정을 바꾸는 것을 거부하는지(거부하면 사용자가 스크립트를 직접 실행)
 - [ ] 무료 Antigravity 한도로 세팅이 끝까지 되는지

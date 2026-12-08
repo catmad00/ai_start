@@ -107,6 +107,28 @@ if ($added.Count) {
     Invoke-Native { git -C $target commit --quiet -m 'AI 작업 틀 추가' -- $added }
 }
 
+# Claude 가 있으면 기본 플러그인을 «이 폴더에서만» 켠다(PC 전체가 아님 · 실패해도 계속)
+#   ponytail: 코드를 짧게 써서 토큰 절약 · document-skills: 엑셀·워드·PPT·PDF
+if (Test-Tool 'claude') {
+    $plugins = @(
+        @{ Market = 'DietrichGebert/ponytail'; Id = 'ponytail@ponytail' }
+        @{ Market = 'anthropics/skills';       Id = 'document-skills@anthropic-agent-skills' }
+    )
+    Push-Location $target
+    try {
+        foreach ($p in $plugins) {
+            if ((Invoke-Quiet { claude plugin marketplace add $p.Market --scope project }) -and
+                (Invoke-Quiet { claude plugin install $p.Id --scope project })) { Write-Host "Claude 플러그인: $($p.Id)" }
+            else { Write-Host "Claude 플러그인 설치 실패(나중에 다시 실행하면 됩니다): $($p.Id)" }
+        }
+    } finally { Pop-Location }
+    $settings = '.claude/settings.json'
+    if ((Test-Path (Join-Path $target $settings)) -and (git -C $target status --porcelain -- $settings)) {
+        Invoke-Native { git -C $target add -- $settings }
+        Invoke-Native { git -C $target commit --quiet -m 'Claude 플러그인 설정' -- $settings }
+    }
+}
+
 if (-not $LocalOnly) {
     if (-not $remote) {
         Invoke-Native { gh repo create $Name --private --source $target --remote origin --push }

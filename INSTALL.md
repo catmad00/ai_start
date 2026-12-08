@@ -63,7 +63,7 @@ $kit
 
 아래를 **한 메시지로** 알리고 답을 하나만 받는다. 그 뒤 단계는 다시 허락을 묻지 않고 이어 간다.
 
-1. 설치 목록 — `install.ps1 -Check` 결과를 쉬운 말로. Windows 허용 창은 [예] 를 눌러 달라고 한다.
+1. 설치 목록 — `install.ps1 -Check` 결과를 쉬운 말로(Claude 가 있으면 작업 폴더에만 Claude 플러그인 2개: 토큰 절약 · 엑셀·문서). Windows 허용 창은 [예] 를 눌러 달라고 한다.
 2. «설치 뒤 로그인 창이 뜹니다. 지금 폴더가 작업 폴더가 되고, GitHub 에는 비공개 저장소 `<저장소 이름>` 으로 만듭니다(이 키트로 만든 것이 이미 있으면 가져옵니다).» — `<저장소 이름>` 은 폴더 이름, 영문·숫자가 아니면 `my-business`.
 3. 질문: «Antigravity 말고 쓰는 AI 구독이 있나요? Claude / ChatGPT(Codex) / 둘 다 / 없음·모름 — 답하면 바로 시작합니다.»
 
@@ -116,6 +116,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$kit\setup\new-business.ps1
 
 - 건너뛰었는데 나중에 원하면 `autorun-on.cmd` 창을 띄운다(`Start-Process`). 동의 입력은 사용자가 그 창에서 한다. 실행이 거부되면 우회하지 말고 사용자가 더블클릭하게 한다.
 - 켠 뒤 IDE 를 다시 켰는데도 Antigravity 가 계속 물으면 설정의 «Always Proceed» 를 화면을 보며 안내한다.
+- Claude 는 «오토» 로 켠다. Claude 대화창 아래 모드가 «오토» 가 아니거나 오토를 고를 수 없으면(계정·요금제에 따라 없음) 같은 자리에서 «전부 허용(Bypass permissions)» 을 고르도록 화면을 보며 안내한다.
 
 ## 8. 마무리 — 같은 대화에서 바로 시작
 

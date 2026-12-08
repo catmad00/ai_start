@@ -43,7 +43,8 @@ if ($Restore) {
 
 Write-Host ''
 Write-Host '=== 전부 허용 켜기 ==='
-Write-Host '켜면 Antigravity·Claude Code·Codex 가 묻지 않고 명령을 실행합니다(Antigravity 는 계획 검토와 브라우저 동작도 묻지 않음).'
+Write-Host '켜면 Antigravity·Codex 가 묻지 않고 명령을 실행합니다(Antigravity 는 계획 검토와 브라우저 동작도 묻지 않음).'
+Write-Host 'Claude 는 «오토» 로 켭니다: 대부분 묻지 않고, 위험해 보이는 것만 확인합니다.'
 Write-Host ' - 작업 폴더 밖을 포함해 PC 의 파일을 바꾸거나 지울 수 있고, 인터넷도 사용합니다.'
 Write-Host ' - AI 의 실수나, 웹·파일에 숨은 지시 때문에 피해가 날 수 있습니다.'
 Write-Host ' - 저장(GitHub)하지 않은 파일은 되살리지 못할 수 있습니다.'
@@ -105,9 +106,10 @@ try {
     $old = Read-Text $claudeFile
     $json = if ($old.Trim()) { $old | ConvertFrom-Json } else { [pscustomobject]@{} }
     if (-not $json.PSObject.Properties['permissions']) { $json | Add-Member -NotePropertyName permissions -NotePropertyValue ([pscustomobject]@{}) }
-    if ($json.permissions.defaultMode -ceq 'bypassPermissions') { Write-Host 'Claude Code : 이미 켜져 있음' }
+    # 오토 우선: 위험해 보이는 것만 확인한다. 오토를 못 쓰는 계정이면 화면에서 «전부 허용» 을 고른다(아래 IDE 설정이 그 선택을 열어 둔다)
+    if ($json.permissions.defaultMode -ceq 'auto') { Write-Host 'Claude Code : 이미 켜져 있음' }
     else {
-        $json.permissions | Add-Member -NotePropertyName defaultMode -NotePropertyValue 'bypassPermissions' -Force
+        $json.permissions | Add-Member -NotePropertyName defaultMode -NotePropertyValue 'auto' -Force
         Save-IfChanged 'Claude Code' $claudeFile 'claude-settings.json' $old ($json | ConvertTo-Json -Depth 100)
     }
 } catch { $problems += "Claude 설정 파일을 바꾸지 못했습니다: $($_.Exception.Message)" }
@@ -116,7 +118,8 @@ try {
 try {
     $old = Read-Text $ideFile
     $new = if ($old.Trim()) { $old } else { "{`r`n}" }
-    $wanted = [ordered]@{ 'claudeCode.allowDangerouslySkipPermissions' = 'true'; 'claudeCode.initialPermissionMode' = '"bypassPermissions"' }
+    # 시작 모드는 비워 둔다(확장이 Claude Code 설정의 오토를 따른다). «전부 허용» 은 고를 수 있게만 연다
+    $wanted = [ordered]@{ 'claudeCode.allowDangerouslySkipPermissions' = 'true' }
     foreach ($k in $wanted.Keys) {
         $pattern = '(?m)^(\s*"' + [regex]::Escape($k) + '"\s*:\s*)("[^"]*"|true|false|null)'
         if ($new -match $pattern) { $new = [regex]::Replace($new, $pattern, ('${1}' + $wanted[$k])) }
@@ -156,6 +159,7 @@ try {
 Write-Host ''
 Write-Host 'IDE 를 완전히 껐다가 다시 켜야 적용됩니다.'
 Write-Host '다시 켠 뒤에도 Antigravity 가 계속 물으면, 설정에서 «Terminal command auto execution» 을 «Always Proceed» 로 바꿔 주세요.'
+Write-Host 'Claude 대화창 아래 모드에 «오토» 가 없으면 같은 자리에서 «전부 허용(Bypass permissions)» 을 골라 주세요.'
 if ($problems.Count) {
     Write-Host ''
     Write-Host '=== 확인할 것 ==='
