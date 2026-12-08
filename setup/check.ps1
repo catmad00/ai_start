@@ -26,5 +26,13 @@ if (Test-Tool 'claude') {
 }
 if (Test-Tool 'codex.cmd') { Add-Row 'Codex 로그인' (Invoke-Quiet { codex.cmd login status }) }
 
+# AI 전용 크롬(선택) — 번호 표가 있으면 몇 개이고 몇 개가 떠 있는지
+$chromeTable = Join-Path $env:LOCALAPPDATA 'ai_start\ai-chrome\profiles.json'
+if (Test-Path $chromeTable) {
+    $chromes = @(([System.IO.File]::ReadAllText($chromeTable) | ConvertFrom-Json) | ForEach-Object { $_ })
+    $up = @($chromes | Where-Object { try { [void](Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 "http://127.0.0.1:$($_.port)/json/version"); $true } catch { $false } })
+    Add-Row 'AI 전용 크롬' ($chromes.Count -gt 0) "$($chromes.Count)개 · 떠 있음 $($up.Count)개"
+} else { Add-Row 'AI 전용 크롬' $false '선택 — 만들려면 ai-chrome.ps1 -Count <계정 수>' }
+
 $rows | Format-Table -AutoSize | Out-String | Write-Host
 Write-Host '쓰지 않는 AI 의 «안 됨» 은 괜찮습니다. Antigravity 의 로그인과 «Always Proceed» 는 IDE 에서 직접 확인해 주세요.'

@@ -11,7 +11,7 @@
 |---|---|
 | `README.md` | 사람이 읽는 시작 안내 |
 | `INSTALL.md` | 설치하는 AI 가 따르는 순서 |
-| `setup/` | 설치 스크립트: `install`(설치) · `login`(로그인) · `autorun`(전부 허용 켜기·되돌리기) · `new-business`(내 작업 폴더) · `check`(점검) · `common`(공통) |
+| `setup/` | 설치 스크립트: `install`(설치) · `login`(로그인) · `autorun`(전부 허용 켜기·되돌리기) · `new-business`(내 작업 폴더) · `ai-chrome`(AI 전용 크롬, 구글 계정 하나에 하나) · `check`(점검) · `common`(공통) |
 | `*.cmd` | 사용자가 더블클릭해서 직접 실행하는 파일 |
 | `template/` | 사용자의 «내 사업» 폴더에 복사되는 틀(규칙·스킬·추천 목록) |
 | `docs/plan.md` | 계획·결정·할 일 |
